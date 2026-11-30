@@ -5,7 +5,7 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Numba optional 0.68.x](https://img.shields.io/badge/Numba-optional%200.68.x-00A3E0)](pyproject.toml)
 
-[项目概览](#项目概览) · [快速开始](#快速开始) · [使用指南](#使用指南) · [项目架构](#项目架构) · [实际性能](#实际性能) · [详细文档](#详细文档)
+[项目概览](#项目概览) · [功能特性](#功能特性) · [项目架构](#项目架构) · [实际性能](#实际性能) · [使用指南](#使用指南) · [详细文档](#详细文档)
 
 ## 项目概览
 
@@ -36,7 +36,7 @@ flowchart LR
     R -.->W["完成全源处理:<br/>四张真实图"]
 ```
 
-两条计算分支都基于 Brandes 算法：一条直接在原图上使用 Python 串行或多进程计算，另一条在商图上使用加权 Brandes，并以 Numba 编译、线程并行和边记录加速。商图保留外围树及其映射，通过源点权重和结果恢复计入原图节点。未完成的检查点保存的是核心累计贡献，并非最终中心性结果。静态报告独立展示已有结果，不会由商图任务自动生成。
+两条计算分支都基于 Brandes 算法：一条直接在原图上使用 Python 串行或多进程计算，另一条在商图上使用加权 Brandes，并以 Numba 编译、线程并行和边记录加速。商图保留外围树及其映射，通过源点权重和结果恢复计入原图节点。未完成的检查点保存的是核心累计贡献，并非最终中心性结果。
 
 ## 实际性能
 
@@ -49,13 +49,9 @@ flowchart LR
 | YouTube | 1,134,890 / 2,987,624 | CSR + 树商图 + Numba 编译加权 Brandes，8 线程、边记录和双快照 | 2 小时 30 分 37 秒 | 约 165 天（外推） | 约 1,577×（估算比） |
 | as-skitter | 1,696,415 / 11,095,298 | CSR + 树商图 + Numba 编译加权 Brandes，12 线程、边记录和双快照 | 约 13 小时 36 分 31 秒| — | — |
 
-四图表中均使用计算会话的监督墙钟，包含加载、计算、快照和恢复，不包含单独的 CSR 与商图准备。Facebook 和 ca-GrQc 是各一次 4 线程运行；YouTube 是两次会话之和；as-skitter 是四份现有会话记录之和，人工中断可能没有完整记录。会话间停顿不计入；各图规模、线程数和运行条件不同。小图的原链路时间为历史 Python 4 进程配对复测的 `total` 中位数，表中比值分别按 77.31 / 2.172 和 20.95 / 1.528 计算；新链路为 4 线程单次监督墙钟，两者计时范围、重复次数和运行条件不同，因此比值仅作参考，不是受控加速比。ca-GrQc 历史复测的基线可比性筛查未通过。详见[实验结果](docs/RESULTS.md)。
+## 使用指南
 
-YouTube 的“原链路”是 **CSR 接入后的 Python 单核 Brandes**：由 8 个源点的内核时间外推全源约 165 天，未实际跑完全量。表中约 1,577× 是该外推值除以本次全量墙钟的粗略数量级比；两者运行日期、配置和计时口径不同，**并非受控实验测得的全量加速比**。详见[实验结果](docs/RESULTS.md)、[YouTube 提速历程](docs/Youtube提速历程.md)和[全量处理报告](docs/Youtube全量处理报告.md)。
-
-两张小图的新链路全节点结果与此前通过 NetworkX 对照的 Python 结果在容差内一致，本次未重新运行 NetworkX；两张大图完成了源覆盖、结果哈希及外围树恢复核验，但核心节点的最终全源结果尚未使用另一套算法做全图逐点重算。as-skitter 数据来源、孤立节点说明与核验细节见 [as-skitter 全量处理报告](docs/as-skitter全量处理报告.md)。
-
-## 快速开始
+### 快速开始
 
 需要 **Python 3.11 或更高版本**。在本地项目根目录的 Windows PowerShell 中执行：
 
@@ -66,15 +62,7 @@ python -m pip install -e ".[dev,compiled]"
 python -m parallel_bc demo --profile smoke
 ```
 
-离线 smoke 配置会使用种子 42 生成一张 80 节点的图，运行串行和并行案例，并与 NetworkX 比较。完成后终端会输出 `实验状态：complete；报告：results/.../report.md`。运行目录还包含解析后的配置、环境信息和验证记录。`compiled` 可选依赖用于安装大图处理所需的 Numba；smoke 示例本身不依赖 Numba。已记录的依赖快照见 [requirements-lock.txt](requirements-lock.txt)。
-
-其他 Shell 请使用对应平台的方式激活虚拟环境。本地示例不需要 API 密钥或用户自行配置的环境变量。
-
-## 使用指南
-
-### 查看现有报告
-
-访问 [LinkRadar 在线报告](https://lyx0902.github.io/LinkRadar/)可探索已部署的结果；本地页面现已接入 as-skitter，线上需提交并部署更新。该静态报告不会在打开时重新运行算法，也不会自动导入新的计算结果；YouTube 与 as-skitter 的资源分别由导出脚本生成。详见 [Web 使用说明](web/linkradar/README.md)。
+离线 smoke 配置会使用种子 42 生成一张 80 节点的图，运行串行和并行案例，并与 NetworkX 比较。完成后终端会输出 `实验状态：complete；报告：results/.../report.md`。运行目录还包含解析后的配置、环境信息和验证记录。`compiled` 可选依赖用于安装大图处理所需的 Numba；smoke 示例本身不依赖 Numba。已记录的依赖快照见 [requirements-lock.txt](requirements-lock.txt)。本地示例不需要 API 密钥或用户自行配置的环境变量。
 
 ### 数据处理命令
 
@@ -108,25 +96,9 @@ python -m parallel_bc quotient-run `
 
 中断或会话超时后，将原命令中的同一运行目录保留，并添加 `--resume` 继续；数据集、内核、线程数、批次、分块、种子及 CPU 亲和性须与原任务一致。终端每提交一块会显示已完成源组数，完整结果在全部源组及原图恢复完成后生成。续算和结果文件说明见[检查点与恢复说明](docs/Pipeline_and_Checkpoints.md)。
 
-### 运行有限规模的 YouTube 实验
+### 查看现有报告
 
-单独下载并解压 [YouTube 数据集压缩包](https://github.com/dange-academic/real_network_datasets/blob/main/PRE2020/youtube.zip)，将其中 KONECT 格式的 `youtube.txt` 放在 `data/raw/youtube/youtube.txt`，并查看上游来源的数据使用条款。数据集和生成的缓存不包含在 Git 仓库中。安装 `compiled` 可选依赖后，可按以下步骤准备缓存，并运行一个包含 64 个核心源组的分块：
-
-```powershell
-python -m parallel_bc data prepare-csr --dataset youtube --path data/raw/youtube/youtube.txt --format konect
-python -m parallel_bc data prepare-quotient --dataset youtube_csr
-python -m parallel_bc quotient-run --dataset youtube_csr --run-dir results/youtube_example --threads 4 --batch-size 4 --chunk-size 64 --seed 45 --max-chunks 1 --timeout 1800 --reserve-gib 1
-```
-
-请使用新的运行目录，并为预处理和线程工作区预留足够内存。每提交一个分块，终端会输出 `committed <completed>/<total> core groups`；分块计算期间不会逐源输出进度。这个示例只计算**部分源组**，不是全源结果。
-
-如需继续同一任务，重复执行 `quotient-run` 命令并添加 `--resume`，同时保持数据集、内核、线程数、批次大小、分块大小、种子和 CPU 亲和性设置一致。去掉 `--max-chunks 1` 后，任务会继续运行至完成或本次会话超时；超时限制针对单次会话。可通过 `manifest.json` 查看进度和 `exact_all_sources` 状态。只有全部源组计算及最终恢复完成后，才会发布 `bc_raw.npy` 和 `bc_normalized.npy`；节点顺序与商图缓存中的 `original_ids.npy` 一致。启动长任务前，特别是在恢复旧版内核检查点时，请先阅读[检查点与恢复说明](docs/Pipeline_and_Checkpoints.md)。
-
-```powershell
-python -m parallel_bc --help
-python -m parallel_bc quotient-run --help
-python -m pytest -q
-```
+访问 [LinkRadar 在线报告](https://lyx0902.github.io/LinkRadar/)可探索四个图网络示例的实验结果。YouTube 与 as-skitter 的资源分别由导出脚本生成。详见 [Web 使用说明](web/linkradar/README.md)。
 
 ## 详细文档
 
