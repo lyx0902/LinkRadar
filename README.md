@@ -74,33 +74,37 @@ python -m parallel_bc demo --profile smoke
 
 ### 数据处理命令
 
-以下 PowerShell 命令使用两次全量任务记录的内核、线程数、批次、分块、种子和 CPU 亲和性。运行前需安装 `compiled` 可选依赖。命令默认读取 `data/processed/` 下的缓存。若使用上方下载的数据包，请在 `quotient-run` 后添加 `--data-dir DATASET`，直接读取 `DATASET/processed/`。
+将 `DATASET/` 解压到项目根目录，在 `.venv` 中安装 `compiled` 可选依赖后，即可从项目根目录运行以下 PowerShell 命令。两条命令均已指定 `--data-dir DATASET`，直接读取 `DATASET/processed/` 中的树商图缓存，无需重命名或复制数据。若使用本地开发目录 `data/`，可省略该参数。
+
+示例沿用两次全量实验的内核、线程数、批次、分块、种子和 CPU 亲和性。在其他机器上运行时，请按可用逻辑 CPU 调整编号，或删除 `--cpu-affinity` 所在的整行。
 
 #### YouTube 全量计算
 
 ```powershell
-python -m parallel_bc quotient-run `
+.\.venv\Scripts\python.exe -m parallel_bc quotient-run `
+  --data-dir DATASET `
   --dataset youtube_csr `
   --run-dir results/youtube_full_8t_2048_new `
   --kernel dag --checkpoint-mode snapshot `
   --threads 8 --batch-size 4 --chunk-size 2048 --seed 45 `
-  --timeout 28800 --reserve-gib 1 `
-  --cpu-affinity 0 2 4 6 8 9 10 11
+  --cpu-affinity 0 2 4 6 8 9 10 11 `
+  --timeout 28800 --reserve-gib 1
 ```
 
 #### as-skitter 全量计算
 
 ```powershell
-python -m parallel_bc quotient-run `
+.\.venv\Scripts\python.exe -m parallel_bc quotient-run `
+  --data-dir DATASET `
   --dataset as-skitter_csr `
   --run-dir results/as_skitter_full_12t_2048_new `
   --kernel dag --checkpoint-mode snapshot `
   --threads 12 --batch-size 4 --chunk-size 2048 --seed 45 `
-  --timeout 28800 --reserve-gib 1 `
-  --cpu-affinity 0 2 4 6 8 9 10 11 12 13 14 15
+  --cpu-affinity 0 2 4 6 8 9 10 11 12 13 14 15 `
+  --timeout 28800 --reserve-gib 1
 ```
 
-示例结果目录须不存在；需要重新运行时可改用其他新目录。CPU 编号是当时机器的配置，其他机器应按实际可用逻辑 CPU 调整。`--timeout 28800` 为示例设置的单次会话 8 小时上限，并非全量耗时承诺；任务可能需要多次会话。
+首次运行时，`--run-dir` 须指向尚不存在的目录。新结果写入项目根目录下的 `results/`，不会覆盖 `DATASET/results/` 中的历史记录。`--timeout 28800` 将单次会话限制为 8 小时，全量任务可能需要多次会话。
 
 中断或会话超时后，将原命令中的同一运行目录保留，并添加 `--resume` 继续；数据集、内核、线程数、批次、分块、种子及 CPU 亲和性须与原任务一致。终端每提交一块会显示已完成源组数，完整结果在全部源组及原图恢复完成后生成。续算和结果文件说明见[检查点与恢复说明](docs/Pipeline_and_Checkpoints.md)。
 
