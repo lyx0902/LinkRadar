@@ -51,6 +51,12 @@ flowchart LR
 
 ## 使用指南
 
+### 下载实验数据
+
+[下载 DATASET.zip（v1.0.0，220.56 MiB）](https://github.com/lyx0902/LinkRadar/releases/download/v1.0.0/DATASET.zip) · [查看版本说明](https://github.com/lyx0902/LinkRadar/releases/tag/v1.0.0)
+
+数据包包含四张图的原始边表、CSR 与树商图缓存、全源介数结果及实验记录。将压缩包中的 `DATASET/` 文件夹解压到项目根目录，与 `src/` 同级。按[使用说明](使用说明.md)即可核验结果或查询节点，无需重算大图。浏览在线报告或运行下方的 smoke 示例无需下载数据包。
+
 ### 快速开始
 
 需要 **Python 3.11 或更高版本**。在本地项目根目录的 Windows PowerShell 中执行：
@@ -66,7 +72,7 @@ python -m parallel_bc demo --profile smoke
 
 ### 数据处理命令
 
-以下 PowerShell 命令使用两次全量任务记录的内核、线程数、批次、分块、种子和 CPU 亲和性。运行前需要安装 `compiled` 可选依赖，并分别准备好 CSR 与树商图缓存：`data/processed/youtube_csr_treeq/` 和 `data/processed/as-skitter_csr_treeq/`。YouTube 缓存准备方法见下方的有限规模示例，as-skitter 数据说明见[全量处理报告](docs/as-skitter全量处理报告.md)。
+以下 PowerShell 命令使用两次全量任务记录的内核、线程数、批次、分块、种子和 CPU 亲和性。运行前需安装 `compiled` 可选依赖。命令默认读取 `data/processed/` 下的缓存。若使用上方下载的数据包，请在 `quotient-run` 后添加 `--data-dir DATASET`，直接读取 `DATASET/processed/`。
 
 #### YouTube 全量计算
 
