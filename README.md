@@ -53,7 +53,9 @@ flowchart LR
 
 ### 下载实验数据
 
-[下载 DATASET.zip（v1.0.0，220.56 MiB）](https://github.com/lyx0902/LinkRadar/releases/download/v1.0.0/DATASET.zip) · [查看版本说明](https://github.com/lyx0902/LinkRadar/releases/tag/v1.0.0)
+[下载 DATASET.zip（v1.0.1，220.56 MiB）](https://github.com/lyx0902/LinkRadar/releases/download/v1.0.1/DATASET.zip) · [查看版本说明与源码](https://github.com/lyx0902/LinkRadar/releases/tag/v1.0.1)
+
+v1.0.1 修复了不同换行格式导致的检查点代码指纹不匹配问题。已下载 v1.0.0 数据包的用户只需更新源码。
 
 数据包包含四张图的原始边表、CSR 与树商图缓存、全源介数结果及实验记录。将压缩包中的 `DATASET/` 文件夹解压到项目根目录，与 `src/` 同级。按[使用说明](使用说明.md)即可核验结果或查询节点，无需重算大图。浏览在线报告或运行下方的 smoke 示例无需下载数据包。
 

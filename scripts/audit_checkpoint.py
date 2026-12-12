@@ -8,13 +8,20 @@ import numpy as np
 
 from parallel_bc.brandes import source_order_digest
 from parallel_bc.data import _atomic_json, _sha256
-from parallel_bc.quotient_checkpoint import checkpoint_code_digest
+from parallel_bc import quotient_checkpoint, quotient_checkpoint_dag
+from parallel_bc.checkpoint_fingerprint import code_match_kind
 
 
 def audit(root):
     m = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     identity = m["identity"]
-    assert identity["code_sha256"] == checkpoint_code_digest()
+    formats = {module.FORMAT: module for module in (quotient_checkpoint, quotient_checkpoint_dag)}
+    module = formats.get(m.get("format"))
+    if module is None:
+        raise ValueError("Not a chunk checkpoint")
+    match = code_match_kind(identity["code_sha256"], module.checkpoint_code_digest())
+    if match == "mismatch":
+        raise ValueError("Checkpoint code fingerprint mismatch")
     assert _sha256(root / "source_plan.npy") == m["plan_file_sha256"]
     plan = np.load(root / "source_plan.npy", allow_pickle=False)
     assert len(plan) == len(set(plan.tolist())) == identity["core_traversals"]
@@ -48,7 +55,7 @@ def audit(root):
     rss = [r["rss_after_bytes"] for r in chunks]
     med = statistics.median(durations) if durations else None
     summary = dict(status="verified", run_status=m["status"], exact_all_sources=m["exact_all_sources"],
-        graph_sha256=identity["graph_sha256"], code_sha256=identity["code_sha256"],
+        graph_sha256=identity["graph_sha256"], code_sha256=identity["code_sha256"], code_match_kind=match,
         completed_core_groups=cursor, total_core_groups=len(plan), completion_fraction=cursor / len(plan) if len(plan) else 1.,
         completed_source_mass=source_mass, analytic_source_mass=m["analytic_source_mass"],
         committed_chunks=len(chunks), baseline_commits_unchanged=all(baseline_checks.values()) if baseline_checks else None,

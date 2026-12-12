@@ -1,1 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#56796b"/></marker></defs><rect width="1100" height="640" fill="#f4f7f1"/><g font-family="Microsoft YaHei, sans-serif"><text x="50" y="43" font-size="27" font-weight="bold" fill="#163b31">LinkRadar：从连接数据到可核验展示</text><rect x="45" y="85" width="290" height="135" rx="12" fill="white" stroke="#bacfc1"/><text x="190.0" y="114" text-anchor="middle" font-size="20" font-weight="bold" fill="#164b40">数据与清洗</text><text x="190.0" y="142" text-anchor="middle" font-size="16" fill="#4e6659">真实导入 / 合成图</text><text x="190.0" y="165" text-anchor="middle" font-size="16" fill="#4e6659">去自环、去重复、保留节点</text><rect x="405" y="85" width="290" height="135" rx="12" fill="white" stroke="#bacfc1"/><text x="550.0" y="114" text-anchor="middle" font-size="20" font-weight="bold" fill="#164b40">同一张完整图</text><text x="550.0" y="142" text-anchor="middle" font-size="16" fill="#4e6659">固定ID映射与邻接表</text><text x="550.0" y="165" text-anchor="middle" font-size="16" fill="#4e6659">记录来源与图指纹</text><rect x="765" y="85" width="290" height="135" rx="12" fill="white" stroke="#bacfc1"/><text x="910.0" y="114" text-anchor="middle" font-size="20" font-weight="bold" fill="#164b40">自写串并行Brandes</text><text x="910.0" y="142" text-anchor="middle" font-size="16" fill="#4e6659">单源内核相同</text><text x="910.0" y="165" text-anchor="middle" font-size="16" fill="#4e6659">并行分配不同起点</text><rect x="765" y="365" width="290" height="135" rx="12" fill="white" stroke="#bacfc1"/><text x="910.0" y="394" text-anchor="middle" font-size="20" font-weight="bold" fill="#164b40">正确性与性能</text><text x="910.0" y="422" text-anchor="middle" font-size="16" fill="#4e6659">全节点NetworkX对照</text><text x="910.0" y="445" text-anchor="middle" font-size="16" fill="#4e6659">原始计时、预算与重复</text><rect x="405" y="365" width="290" height="135" rx="12" fill="white" stroke="#bacfc1"/><text x="550.0" y="394" text-anchor="middle" font-size="20" font-weight="bold" fill="#164b40">结构失效实验</text><text x="550.0" y="422" text-anchor="middle" font-size="16" fill="#4e6659">原图固定排名移除</text><text x="550.0" y="445" text-anchor="middle" font-size="16" fill="#4e6659">介数 / 度数 / 随机</text><rect x="45" y="365" width="290" height="135" rx="12" fill="white" stroke="#bacfc1"/><text x="190.0" y="394" text-anchor="middle" font-size="20" font-weight="bold" fill="#164b40">报告与Web展示</text><text x="190.0" y="422" text-anchor="middle" font-size="16" fill="#4e6659">Top10、CSV、图表</text><text x="190.0" y="445" text-anchor="middle" font-size="16" fill="#4e6659">筛选、排序、点选解释</text><path d="M335 153 L403 153" stroke="#56796b" stroke-width="2" fill="none" marker-end="url(#a)"/><path d="M695 153 L763 153" stroke="#56796b" stroke-width="2" fill="none" marker-end="url(#a)"/><path d="M910 220 L910 363" stroke="#56796b" stroke-width="2" fill="none" marker-end="url(#a)"/><path d="M765 433 L697 433" stroke="#56796b" stroke-width="2" fill="none" marker-end="url(#a)"/><path d="M405 433 L337 433" stroke="#56796b" stroke-width="2" fill="none" marker-end="url(#a)"/><text x="550" y="570" text-anchor="middle" font-size="18" fill="#4e6659">计算、核验、实验、展示各有产物；网页不重新计算介数。</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 678" role="img" aria-labelledby="title desc">
+  <title id="title">LinkRadar 的两条 Brandes 计算路径</title>
+  <desc id="desc">同一份清洗后的无向边表，原图路径按起点分工，优化路径按带权源组分工并交替提交快照。两条路径在原图有序贡献处汇合，统一缩放后按图核验，再比较移除策略。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#537590"/></marker>
+    <style>
+      text {font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle;fill:#092e57}
+      .title {font-size:23px;font-weight:700}
+      .step {font-size:20px;font-weight:700}
+      .detail {font-size:17px;fill:#324f69}
+      .link {stroke:#537590;stroke-width:2;fill:none;marker-end:url(#arrow)}
+      .normal {fill:#fff;stroke:#a7bed1;stroke-width:1.5}
+      .fast {fill:#e3f5fc;stroke:#62b4d4;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect width="1120" height="678" rx="18" fill="#f5f9fd"/>
+  <rect x="28" y="22" width="1064" height="80" rx="12" fill="#092e57"/>
+  <text x="560" y="56" class="title" style="fill:white">无权无向图 · 边表与原始节点 ID</text>
+  <text x="560" y="84" style="font-size:17px;fill:#d4edf9">去自环、合并重复边、保留已知节点与全部连通分量</text>
+
+  <path class="link" d="M285 102V143"/>
+  <path class="link" d="M835 102V143"/>
+  <rect class="normal" x="28" y="145" width="514" height="218" rx="12"/>
+  <text x="285" y="185" class="title">原图路径 · Python 基线</text>
+  <path d="M58 204H512" stroke="#cedce7"/>
+  <text x="285" y="237" class="step">邻接表 → 逐源 Brandes</text>
+  <text x="285" y="269" class="detail">BFS 保存前驱，逆序累积依赖</text>
+  <text x="285" y="301" class="detail">串行执行，或由多个进程分批处理起点</text>
+  <text x="285" y="333" class="detail">汇总原图节点的有序贡献</text>
+
+  <rect class="fast" x="578" y="145" width="514" height="218" rx="12"/>
+  <text x="835" y="185" class="title">优化路径 · Numba 多线程</text>
+  <path d="M608 204H1062" stroke="#a6d4e7"/>
+  <text x="835" y="237" class="step">CSR → 树商图 → 带权 Brandes</text>
+  <text x="835" y="269" class="detail">按核心源组并行，BFS 记录最短路径 DAG 后继</text>
+  <text x="835" y="301" class="detail">反向累积，按块归并，交替提交双快照</text>
+  <text x="835" y="333" class="detail">全部源组完成后，恢复原图节点的有序贡献</text>
+
+  <path class="link" d="M285 363V404"/>
+  <path class="link" d="M835 363V404"/>
+  <rect x="28" y="406" width="1064" height="80" rx="12" fill="#dbeaf9"/>
+  <text x="560" y="439" class="step">统一计分 · 对每个原图节点做一次无向修正</text>
+  <text x="560" y="468" class="detail">有序贡献 ÷ 2 得到原始介数，再按原图总节点数归一化</text>
+
+  <path class="link" d="M190 486V525"/>
+  <path class="link" d="M352 590H398"/>
+  <path class="link" d="M720 590H766"/>
+  <rect class="normal" x="28" y="527" width="324" height="126" rx="12"/>
+  <text class="step" x="190" y="562">按图核验</text>
+  <text class="detail" x="190" y="595">检查覆盖、哈希与分数关系</text>
+  <text class="detail" x="190" y="622">小图和指定分量对照 NetworkX</text>
+  <rect class="normal" x="400" y="527" width="320" height="126" rx="12"/>
+  <text class="step" x="560" y="562">固定排名移除实验</text>
+  <text class="detail" x="560" y="595">按介数、度数或随机顺序移除</text>
+  <text class="detail" x="560" y="622">比较剩余最大连通分量</text>
+  <rect class="normal" x="768" y="527" width="324" height="126" rx="12"/>
+  <text class="step" x="930" y="562">报告与静态网页</text>
+  <text class="detail" x="930" y="595">按原始 ID 查询分数与排名</text>
+  <text class="detail" x="930" y="622">查看失效曲线和性能记录</text>
+</svg>

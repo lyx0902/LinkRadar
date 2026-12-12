@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from parallel_bc.brandes import source_order_digest
+from parallel_bc.checkpoint_fingerprint import code_match_kind
 from parallel_bc.data import _sha256
 from parallel_bc.quotient_snapshot import FORMAT, SLOTS, checkpoint_code_digest
 from parallel_bc.tree_quotient import load_quotient
@@ -70,10 +71,11 @@ def audit(root, cache):
             item = m['outputs'][name]
             if item['file'] != name+'.npy' or item['nodes'] != q.n or _sha256(root/item['file']) != item['sha256']:
                 raise ValueError(f'Final output fingerprint mismatch: {name}')
+    match = code_match_kind(i['code_sha256'], checkpoint_code_digest())
     return dict(status='verified', run_status=m['status'], exact_all_sources=complete,
         completed_core_groups=cursor, total_core_groups=len(plan), completed_source_mass=m['completed_source_mass'],
         snapshot_generation=generation, active_snapshot=active,
-        code_matches_current=checkpoint_code_digest()==i['code_sha256'],
+        code_matches_current=match != 'mismatch', code_match_kind=match,
         run_files_bytes=sum(p.stat().st_size for p in root.iterdir() if p.is_file()),
         note='Read-only audit; no per-chunk vectors retained. Code match alone does not validate runtime dependencies.')
 

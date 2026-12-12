@@ -22,6 +22,7 @@ import numpy as np
 import psutil
 
 from .brandes import finalize_scores, source_order_digest
+from .checkpoint_fingerprint import identity_matches, source_digest
 from .compiled_threads import threaded_contributions
 from .data import _sha256
 from .quotient_brandes import WeightedAccumulator, _restore, _warmup_recovery, weighted_warmup
@@ -31,12 +32,10 @@ FORMAT = "LinkRadar-quotient-checkpoint-v1"
 
 
 def checkpoint_code_digest():
-    digest = hashlib.sha256()
-    for name in ("quotient_checkpoint.py", "quotient_brandes.py", "compiled_threads.py",
-                 "compiled.py", "tree_quotient.py", "csr.py", "brandes.py"):
-        digest.update(name.encode())
-        digest.update(Path(__file__).with_name(name).read_bytes())
-    return digest.hexdigest()
+    return source_digest(__file__, (
+        "quotient_checkpoint.py", "quotient_brandes.py", "compiled_threads.py", "compiled.py",
+        "tree_quotient.py", "csr.py", "brandes.py",
+    ))
 
 
 def _write_json(path, value):
@@ -157,8 +156,9 @@ def _execute(q, root, resume, threads, batch_size, chunk_size, seed, max_chunks,
         semantics="all original sources; source_count=target_mass=block_size; restore once")
     if resume:
         manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-        if manifest.get("format") != FORMAT or manifest.get("identity") != identity:
+        if manifest.get("format") != FORMAT or not identity_matches(manifest.get("identity"), identity):
             raise ValueError("Checkpoint identity mismatch: graph, code, dependencies or configuration changed")
+        identity = manifest["identity"]  # Preserve the original run fingerprint on resume.
         if (manifest.get("status") not in {"paused", "complete"}
                 or manifest.get("exact_all_sources") != (manifest["status"] == "complete")
                 or manifest.get("graph_full") is not True or manifest.get("scaled") is not False
